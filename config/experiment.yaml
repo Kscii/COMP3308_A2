@@ -1,0 +1,8 @@
+data:
+  folds_file: ../data/heart-folds.csv
+  training_file: ../data/heart.csv
+output:
+  output_dir: ../outputs/experiment_output
+models:
+  knn_k: 5
+  positive_label: died
