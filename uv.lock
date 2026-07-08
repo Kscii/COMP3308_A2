@@ -11,7 +11,7 @@ resolution-markers = [
 ]
 
 [[package]]
-name = "a-2"
+name = "classification-lab"
 version = "0.1.0"
 source = { virtual = "." }
 dependencies = [

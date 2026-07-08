@@ -243,7 +243,7 @@ def collect_model_reports(
         if artifacts_path is not None and spec.tree_export_function_name is not None:
             export_fn = _load_function(spec.module_name, spec.tree_export_function_name)
             tree_file = artifacts_path / f"{spec.name}_tree.txt"
-            export_fn(str(full_training_file), str(tree_file))
+            export_fn(str(full_training_file), str(tree_file), **spec.params)
             tree_output_path = str(tree_file)
 
         report_artifacts[spec.name] = {

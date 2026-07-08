@@ -7,6 +7,16 @@ from core.common import BenchmarkResult, DatasetEncoder, ReportResult, read_csv_
 from .core import BaseDecisionTreeClassifier, DecisionTreeClassifier, DecisionTreePlusClassifier
 
 
+DEFAULT_LABEL_ORDER = ["died", "survived"]
+
+
+def _build_encoder(label_order: list[str] | tuple[str, ...] | None = None) -> DatasetEncoder:
+    return DatasetEncoder(
+        unknown_testing_value=-1,
+        label_order=label_order if label_order is not None else DEFAULT_LABEL_ORDER,
+    )
+
+
 def _build_dt_report_dict(
     classifier: BaseDecisionTreeClassifier,
     feature_value_decoders: list[dict[int, str]] | None = None,
@@ -33,11 +43,15 @@ def _build_dt_report_dict(
     ).to_dict()
 
 
-def classify_dt(training_file: str, testing_file: str) -> list[str]:
+def classify_dt(
+    training_file: str,
+    testing_file: str,
+    label_order: list[str] | tuple[str, ...] | None = None,
+) -> list[str]:
     training_df = read_csv_no_header(training_file)
     testing_df = read_csv_no_header(testing_file)
 
-    encoder = DatasetEncoder(is_assignment=True, unknown_testing_value=-1)
+    encoder = _build_encoder(label_order)
     encoded_training_data = encoder.fit_transform_training(training_df)
     encoded_testing_data = encoder.transform_testing(testing_df)
 
@@ -48,11 +62,15 @@ def classify_dt(training_file: str, testing_file: str) -> list[str]:
     return encoder.inverse_transform_labels(predicted_label_ids)
 
 
-def classify_dt_plus(training_file: str, testing_file: str) -> list[str]:
+def classify_dt_plus(
+    training_file: str,
+    testing_file: str,
+    label_order: list[str] | tuple[str, ...] | None = None,
+) -> list[str]:
     training_df = read_csv_no_header(training_file)
     testing_df = read_csv_no_header(testing_file)
 
-    encoder = DatasetEncoder(is_assignment=True, unknown_testing_value=-1)
+    encoder = _build_encoder(label_order)
     encoded_training_data = encoder.fit_transform_training(training_df)
     encoded_testing_data = encoder.transform_testing(testing_df)
 
@@ -63,11 +81,15 @@ def classify_dt_plus(training_file: str, testing_file: str) -> list[str]:
     return encoder.inverse_transform_labels(predicted_label_ids)
 
 
-def benchmark_dt(training_file: str, testing_file: str) -> dict:
+def benchmark_dt(
+    training_file: str,
+    testing_file: str,
+    label_order: list[str] | tuple[str, ...] | None = None,
+) -> dict:
     training_df = read_csv_no_header(training_file)
     testing_df = read_csv_no_header(testing_file)
 
-    encoder = DatasetEncoder(is_assignment=True, unknown_testing_value=-1)
+    encoder = _build_encoder(label_order)
     encoded_training_data = encoder.fit_transform_training(training_df)
     encoded_testing_data = encoder.transform_testing(testing_df)
 
@@ -97,11 +119,15 @@ def benchmark_dt(training_file: str, testing_file: str) -> dict:
     return result.to_dict()
 
 
-def benchmark_dt_plus(training_file: str, testing_file: str) -> dict:
+def benchmark_dt_plus(
+    training_file: str,
+    testing_file: str,
+    label_order: list[str] | tuple[str, ...] | None = None,
+) -> dict:
     training_df = read_csv_no_header(training_file)
     testing_df = read_csv_no_header(testing_file)
 
-    encoder = DatasetEncoder(is_assignment=True, unknown_testing_value=-1)
+    encoder = _build_encoder(label_order)
     encoded_training_data = encoder.fit_transform_training(training_df)
     encoded_testing_data = encoder.transform_testing(testing_df)
 
@@ -134,9 +160,12 @@ def benchmark_dt_plus(training_file: str, testing_file: str) -> dict:
     return result.to_dict()
 
 
-def report_dt(training_file: str) -> dict:
+def report_dt(
+    training_file: str,
+    label_order: list[str] | tuple[str, ...] | None = None,
+) -> dict:
     training_df = read_csv_no_header(training_file)
-    encoder = DatasetEncoder(is_assignment=True, unknown_testing_value=-1)
+    encoder = _build_encoder(label_order)
     encoded_training_data = encoder.fit_transform_training(training_df)
 
     classifier = DecisionTreeClassifier()
@@ -148,9 +177,12 @@ def report_dt(training_file: str) -> dict:
     )
 
 
-def report_dt_plus(training_file: str) -> dict:
+def report_dt_plus(
+    training_file: str,
+    label_order: list[str] | tuple[str, ...] | None = None,
+) -> dict:
     training_df = read_csv_no_header(training_file)
-    encoder = DatasetEncoder(is_assignment=True, unknown_testing_value=-1)
+    encoder = _build_encoder(label_order)
     encoded_training_data = encoder.fit_transform_training(training_df)
 
     classifier = DecisionTreePlusClassifier()
@@ -162,8 +194,12 @@ def report_dt_plus(training_file: str) -> dict:
     )
 
 
-def export_dt_tree(training_file: str, output_path: str | None = None) -> list[str]:
-    report = report_dt(training_file)
+def export_dt_tree(
+    training_file: str,
+    output_path: str | None = None,
+    label_order: list[str] | tuple[str, ...] | None = None,
+) -> list[str]:
+    report = report_dt(training_file, label_order=label_order)
     lines = report["artifacts"]["tree_lines"]
     if output_path is not None:
         with open(output_path, "w", encoding="utf-8") as f:
@@ -171,8 +207,12 @@ def export_dt_tree(training_file: str, output_path: str | None = None) -> list[s
     return lines
 
 
-def export_dt_plus_tree(training_file: str, output_path: str | None = None) -> list[str]:
-    report = report_dt_plus(training_file)
+def export_dt_plus_tree(
+    training_file: str,
+    output_path: str | None = None,
+    label_order: list[str] | tuple[str, ...] | None = None,
+) -> list[str]:
+    report = report_dt_plus(training_file, label_order=label_order)
     lines = report["artifacts"]["tree_lines"]
     if output_path is not None:
         with open(output_path, "w", encoding="utf-8") as f:

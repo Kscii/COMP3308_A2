@@ -1,17 +1,28 @@
 from __future__ import annotations
 
+import argparse
 from pathlib import Path
 
 from core.config_loader import load_experiment_config
-from core.evaluation import default_model_specs, print_summary, run_experiment_bundle
+from core.evaluation import print_summary, run_experiment_bundle
 
 
 def main() -> None:
     project_root = Path(__file__).resolve().parent.parent
-    config = load_experiment_config(project_root / "config" / "experiment.yaml")
-    model_specs = default_model_specs(knn_k=config.knn_k)
+    parser = argparse.ArgumentParser(
+        description="Run configured classification experiments and export a markdown report."
+    )
+    parser.add_argument(
+        "--config",
+        type=Path,
+        default=project_root / "config" / "experiment.yaml",
+        help="Path to an experiment YAML file.",
+    )
+    args = parser.parse_args()
+
+    config = load_experiment_config(args.config)
     bundle = run_experiment_bundle(
-        model_specs=model_specs,
+        model_specs=config.model_specs,
         folds_path=config.folds_file,
         full_training_file=config.training_file,
         output_dir=config.output_dir,

@@ -1,7 +1,7 @@
 [project]
-name = "a-2"
+name = "classification-lab"
 version = "0.1.0"
-description = "Add your description here"
+description = "An educational classification algorithm lab for comparing custom classifiers with shared metrics and reports."
 readme = "README.md"
 requires-python = ">=3.12"
 dependencies = [

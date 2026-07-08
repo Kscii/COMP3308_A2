@@ -64,9 +64,15 @@ def majority_vote(labels: np.ndarray) -> int:
 
 
 class DatasetEncoder:
-    def __init__(self, is_assignment: bool = False, unknown_testing_value: int | None = None) -> None:
+    def __init__(
+        self,
+        is_assignment: bool = False,
+        unknown_testing_value: int | None = None,
+        label_order: list[str] | tuple[str, ...] | None = None,
+    ) -> None:
         self.is_assignment = is_assignment
         self.unknown_testing_value = unknown_testing_value
+        self.label_order = list(label_order) if label_order is not None else None
         self.feature_encoders: list[dict[str, int]] = []
         self.inverse_feature_encoders: list[dict[int, str]] = []
         self.feature_value_sets: list[np.ndarray] = []
@@ -93,7 +99,15 @@ class DatasetEncoder:
             self.feature_value_sets.append(np.array(list(encoder.values()), dtype=int))
 
         label_values = list(training_df[label_column].unique())
-        ordered_label_values = ["died", "survived"] if self.is_assignment else label_values
+        if self.label_order is not None:
+            missing_labels = [label for label in label_values if label not in self.label_order]
+            if missing_labels:
+                raise ValueError(f"label_order is missing labels from training data: {missing_labels}")
+            ordered_label_values = list(self.label_order)
+        elif self.is_assignment:
+            ordered_label_values = ["died", "survived"]
+        else:
+            ordered_label_values = label_values
 
         self.label_encoder = {label: idx for idx, label in enumerate(ordered_label_values)}
         self.inverse_label_encoder = {idx: label for label, idx in self.label_encoder.items()}
